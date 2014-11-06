@@ -1846,10 +1846,11 @@ static int mdss_dsi_cmd_dma_tx(struct mdss_dsi_ctrl_pdata *ctrl,
 			/* restore overflow isr */
 			mdss_dsi_set_reg(mctrl, 0x10c, 0x0f0000, 0);
 		}
-		if (ctrl->mdss_util->iommu_attached()) {
+		if (mctrl->dmap_iommu_map) {
 			msm_iommu_unmap_contig_buffer(mctrl->dma_addr,
-			ctrl->mdss_util->get_iommu_domain(domain),
+				mctrl->mdss_util->get_iommu_domain(domain),
 							0, mctrl->dma_size);
+			mctrl->dmap_iommu_map = false;
 		}
 		mctrl->dma_addr = 0;
 		mctrl->dma_size = 0;
@@ -1859,7 +1860,7 @@ static int mdss_dsi_cmd_dma_tx(struct mdss_dsi_ctrl_pdata *ctrl,
 		msm_iommu_unmap_contig_buffer(ctrl->dma_addr,
 			ctrl->mdss_util->get_iommu_domain(domain),
 							0, ctrl->dma_size);
-			ctrl->dmap_iommu_map = false;
+		ctrl->dmap_iommu_map = false;
 	}
 
 	if (ignored) {
