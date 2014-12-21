@@ -47,7 +47,7 @@
 #include <linux/reboot.h>
 #include <linux/io.h>
 #include <linux/pm_runtime.h>
-#include <linux/clocksource.h>
+#include <linux/timecounter.h>
 #include <linux/time.h>
 #include <linux/completion.h>
 
