@@ -211,6 +211,12 @@ enum perf_calc_vote_mode {
 	PERF_CALC_VOTE_MODE_MAX,
 };
 
+enum mdp_wb_blk_caps {
+	MDSS_MDP_WB_WFD = BIT(0),
+	MDSS_MDP_WB_ROTATOR = BIT(1),
+	MDSS_MDP_WB_INTF = BIT(2),
+};
+
 struct mdss_mdp_perf_params {
 	u64 bw_overlap;
 	u64 bw_prefill;
@@ -238,13 +244,20 @@ struct mdss_mdp_ctl_intfs_ops {
 	int (*restore_fnc)(struct mdss_mdp_ctl *ctl);
 };
 
+struct mdss_mdp_writeback {
+	u32 num;
+	char __iomem *base;
+	u32 caps;
+	struct kref kref;
+};
+
 struct mdss_mdp_ctl {
 	u32 num;
 	char __iomem *base;
-	char __iomem *wb_base;
 #if defined(CONFIG_FB_MSM_MDSS_SAMSUNG)
 	resource_size_t physical_base;
 #endif
+
 	u32 ref_cnt;
 	int power_state;
 
@@ -312,6 +325,8 @@ struct mdss_mdp_ctl {
 	u32 wb_type;
 	u32 prg_fet;
 	bool force_ctl_start;
+
+	struct mdss_mdp_writeback *wb;
 };
 
 struct mdss_mdp_mixer {
@@ -966,8 +981,8 @@ void mdss_mdp_ctl_perf_set_transaction_status(struct mdss_mdp_ctl *ctl,
 void mdss_mdp_ctl_perf_release_bw(struct mdss_mdp_ctl *ctl);
 void mdss_mdp_get_interface_type(struct mdss_mdp_ctl *ctl, int *intf_type,
 		int *split_needed);
-struct mdss_mdp_mixer *mdss_mdp_wb_mixer_alloc(int rotator);
-int mdss_mdp_wb_mixer_destroy(struct mdss_mdp_mixer *mixer);
+struct mdss_mdp_mixer *mdss_mdp_block_mixer_alloc(void);
+int mdss_mdp_block_mixer_destroy(struct mdss_mdp_mixer *mixer);
 struct mdss_mdp_mixer *mdss_mdp_mixer_get(struct mdss_mdp_ctl *ctl, int mux);
 struct mdss_mdp_pipe *mdss_mdp_get_staged_pipe(struct mdss_mdp_ctl *ctl,
 	int mux, int stage, bool is_right_blend);
@@ -1052,7 +1067,9 @@ int mdss_mdp_pipe_addr_setup(struct mdss_data_type *mdata,
 int mdss_mdp_mixer_addr_setup(struct mdss_data_type *mdata, u32 *mixer_offsets,
 		u32 *dspp_offsets, u32 *pingpong_offsets, u32 type, u32 len);
 int mdss_mdp_ctl_addr_setup(struct mdss_data_type *mdata, u32 *ctl_offsets,
-		u32 *wb_offsets, u32 len);
+	u32 len);
+int mdss_mdp_wb_addr_setup(struct mdss_data_type *mdata,
+	u32 num_wb, u32 num_intf_wb);
 
 int mdss_mdp_pipe_fetch_halt(struct mdss_mdp_pipe *pipe);
 int mdss_mdp_pipe_panic_signal_ctrl(struct mdss_mdp_pipe *pipe, bool enable);
@@ -1128,4 +1145,8 @@ int mdss_mdp_ctl_cmd_autorefresh_enable(struct mdss_mdp_ctl *ctl,
 void mdss_dsi_check_te(void);
 void mdss_mdp_underrun_clk_info(void);
 #endif
+
+struct mdss_mdp_writeback *mdss_mdp_wb_alloc(u32 caps, u32 reg_index);
+void mdss_mdp_wb_free(struct mdss_mdp_writeback *wb);
+
 #endif /* MDSS_MDP_H */
