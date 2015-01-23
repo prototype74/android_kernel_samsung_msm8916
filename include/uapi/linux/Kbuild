@@ -274,6 +274,7 @@ header-y += msm_ipa.h
 header-y += rmnet_ipa_fd_ioctl.h
 header-y += ipa_qmi_service_v01.h
 header-y += msm_mdp.h
+header-y += msm_mdp_ext.h
 header-y += msm_kgsl.h
 header-y += msm_q6venc.h
 header-y += msm_q6vdec.h
