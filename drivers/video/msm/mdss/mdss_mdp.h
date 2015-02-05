@@ -50,6 +50,8 @@
 #define MAX_FREE_LIST_SIZE	12
 #define OVERLAY_MAX		10
 
+#define VALID_ROT_WB_FORMAT BIT(0)
+
 #define C3_ALPHA	3	/* alpha */
 #define C2_R_Cr		2	/* R/Cr */
 #define C1_B_Cb		1	/* B/Cb */
@@ -357,6 +359,7 @@ struct mdss_mdp_mixer {
 
 struct mdss_mdp_format_params {
 	u32 format;
+	u32 flag;
 	u8 is_yuv;
 
 	u8 frame_format;
@@ -1107,6 +1110,8 @@ int mdss_mdp_get_rau_strides(u32 w, u32 h, struct mdss_mdp_format_params *fmt,
 void mdss_mdp_data_calc_offset(struct mdss_mdp_data *data, u16 x, u16 y,
 	struct mdss_mdp_plane_sizes *ps, struct mdss_mdp_format_params *fmt);
 struct mdss_mdp_format_params *mdss_mdp_get_format_params(u32 format);
+void mdss_mdp_get_v_h_subsample_rate(u8 chroma_samp,
+	u8 *v_sample, u8 *h_sample);
 int mdss_mdp_data_get(struct mdss_mdp_data *data, struct msmfb_data *planes,
 		int num_planes, u32 flags);
 int mdss_mdp_data_map(struct mdss_mdp_data *data);
