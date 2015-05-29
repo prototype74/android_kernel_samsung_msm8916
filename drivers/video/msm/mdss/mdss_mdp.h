@@ -579,7 +579,6 @@ struct mdss_overlay_private {
 	ktime_t vsync_time;
 	struct sysfs_dirent *vsync_event_sd;
 	int borderfill_enable;
-	int overlay_play_enable;
 	int hw_refresh;
 	void *cpu_pm_hdl;
 
