@@ -70,11 +70,6 @@ struct mdss_debug_inf {
 	void (*debug_enable_clock)(int on);
 };
 
-struct mdss_fudge_factor {
-	u32 numer;
-	u32 denom;
-};
-
 struct mdss_perf_tune {
 	unsigned long min_mdp_clk;
 	u64 min_bus_vote;
@@ -222,12 +217,12 @@ struct mdss_data_type {
 
 	u32 reg_bus_hdl;
 
-	struct mdss_fudge_factor ab_factor;
-	struct mdss_fudge_factor ib_factor;
-	struct mdss_fudge_factor ib_factor_overlap;
-	struct mdss_fudge_factor ib_factor_cmd;
-        struct mdss_fudge_factor ib_factor_single;
-	struct mdss_fudge_factor clk_factor;
+	struct mult_factor ab_factor;
+	struct mult_factor ib_factor;
+	struct mult_factor ib_factor_overlap;
+	struct mult_factor ib_factor_cmd;
+        struct mult_factor ib_factor_single;
+	struct mult_factor clk_factor;
 
 	u32 disable_prefill;
 	u32 *clock_levels;

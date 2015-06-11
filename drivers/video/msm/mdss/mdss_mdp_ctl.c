@@ -35,7 +35,7 @@ static inline u64 fudge_factor(u64 val, u32 numer, u32 denom)
 }
 
 static inline u64 apply_fudge_factor(u64 val,
-	struct mdss_fudge_factor *factor)
+	struct mult_factor *factor)
 {
 	return fudge_factor(val, factor->numer, factor->denom);
 }
@@ -1456,7 +1456,7 @@ static inline void mdss_mdp_ctl_perf_update_bus(struct mdss_data_type *mdata,
 	bus_ib_quota = bw_sum_of_intfs;
 
 	if (true == is_factor_needed(&perf_temp, bus_ib_quota)) {
-		struct mdss_fudge_factor ib_factor_vscaling;
+		struct mult_factor ib_factor_vscaling;
 		ib_factor_vscaling.numer = 2;
 		ib_factor_vscaling.denom = 1;
 		bus_ib_quota = apply_fudge_factor(bus_ib_quota,
