@@ -133,6 +133,7 @@ struct debug_log {
 struct mdss_debug_data {
 	struct dentry *root;
 	struct dentry *perf;
+	struct dentry *bordercolor;
 	struct list_head base_list;
 #if defined(CONFIG_FB_MSM_MDSS_SAMSUNG)
 	struct debug_log logd;
