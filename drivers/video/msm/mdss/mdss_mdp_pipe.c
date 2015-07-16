@@ -27,6 +27,8 @@
 #define SMP_MB_ENTRY_SIZE	16
 #define MAX_BPP 4
 
+#define PIPE_CLEANUP_TIMEOUT_US 100000
+
 /* following offsets are relative to ctrl register bit offset */
 #define CLK_FORCE_ON_OFFSET	0x0
 #define CLK_FORCE_OFF_OFFSET	0x1
@@ -1073,6 +1075,7 @@ struct mdss_mdp_pipe *mdss_mdp_pipe_assign(struct mdss_data_type *mdata,
 {
 	struct mdss_mdp_pipe *pipe = NULL;
 	int rc;
+	int retry_count = 0;
 
 	if (!ndx)
 		return ERR_PTR(-EINVAL);
@@ -1086,9 +1089,27 @@ struct mdss_mdp_pipe *mdss_mdp_pipe_assign(struct mdss_data_type *mdata,
 	}
 
 	if (atomic_read(&pipe->kref.refcount) != 0) {
-		pr_err("pipe is in use\n");
-		pipe = ERR_PTR(-EBUSY);
-		goto error;
+		mutex_unlock(&mdss_mdp_sspp_lock);
+		do {
+			rc = wait_event_interruptible_timeout(pipe->free_waitq,
+				!atomic_read(&pipe->kref.refcount),
+				usecs_to_jiffies(PIPE_CLEANUP_TIMEOUT_US));
+			if (rc == 0 || retry_count == 5) {
+				pr_err("pipe ndx:%d free wait failed, mfd ndx:%d rc=%d\n",
+					pipe->ndx,
+					pipe->mfd ? pipe->mfd->index : -1, rc);
+				pipe = ERR_PTR(-EBUSY);
+				goto end;
+			} else if (rc == -ERESTARTSYS) {
+				pr_debug("interrupt signal received\n");
+				retry_count++;
+				continue;
+			} else {
+				break;
+			}
+		} while (true);
+
+		mutex_lock(&mdss_mdp_sspp_lock);
 	}
 	pipe->mixer_left = mixer;
 
@@ -1098,6 +1119,7 @@ struct mdss_mdp_pipe *mdss_mdp_pipe_assign(struct mdss_data_type *mdata,
 
 error:
 	mutex_unlock(&mdss_mdp_sspp_lock);
+end:
 	return pipe;
 }
 
