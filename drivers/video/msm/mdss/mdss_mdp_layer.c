@@ -1114,6 +1114,7 @@ static int __validate_layers(struct msm_fb_data_type *mfd,
 				right_plist[right_cnt++] = pipe;
 			else
 				left_plist[left_cnt++] = pipe;
+			pipe->dirty = false;
 			continue;
 		}
 
