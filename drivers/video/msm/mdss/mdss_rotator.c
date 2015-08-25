@@ -1575,7 +1575,7 @@ static void mdss_rotator_translate_rect(struct mdss_rect *dst,
 
 static u32 mdss_rotator_translate_flags(u32 input)
 {
-	u32 output;
+	u32 output = 0;
 
 	if (input & MDP_ROTATION_NOP)
 		output |= MDP_ROT_NOP;
@@ -1585,6 +1585,8 @@ static u32 mdss_rotator_translate_flags(u32 input)
 		output |= MDP_FLIP_UD;
 	if (input & MDP_ROTATION_90)
 		output |= MDP_ROT_90;
+	if (input & MDP_ROTATION_DEINTERLACE)
+		output |= MDP_DEINTERLACE;
 	if (input & MDP_ROTATION_SECURE)
 		output |= MDP_SECURE_OVERLAY_SESSION;
 	if (input & MDP_ROTATION_BWC_EN)
