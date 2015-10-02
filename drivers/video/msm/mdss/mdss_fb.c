@@ -3829,7 +3829,7 @@ static int mdss_fb_atomic_commit_ioctl(struct fb_info *info,
 		goto err;
 	} else if (layer_count) {
 		buffer_size = sizeof(struct mdp_input_layer) * layer_count;
-		layer_list = kmalloc(buffer_size, GFP_KERNEL);
+		layer_list = kzalloc(buffer_size, GFP_KERNEL);
 		if (!layer_list) {
 			pr_err("unable to allocate memory for layers\n");
 			ret = -ENOMEM;
@@ -3852,7 +3852,7 @@ static int mdss_fb_atomic_commit_ioctl(struct fb_info *info,
 				continue;
 			}
 
-			scale = kmalloc(sizeof(struct mdp_scale_data),
+			scale = kzalloc(sizeof(struct mdp_scale_data),
 				GFP_KERNEL);
 			if (!scale) {
 				pr_err("unable to allocate memory for overlays\n");
