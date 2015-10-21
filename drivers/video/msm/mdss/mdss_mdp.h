@@ -670,6 +670,26 @@ static inline struct mdss_mdp_ctl *mdss_mdp_get_split_ctl(
 	return NULL;
 }
 
+/**
+ * - mdss_mdp_is_roi_changed
+ * @mfd - pointer to mfd
+ *
+ * Function returns true if roi is changed for any layer mixer of a given
+ * display, false otherwise.
+ */
+static inline bool mdss_mdp_is_roi_changed(struct msm_fb_data_type *mfd)
+{
+	struct mdss_mdp_ctl *ctl, *sctl;
+
+	if (!mfd)
+		return false;
+
+	ctl = mfd_to_ctl(mfd); /* returns master ctl */
+	sctl = mdss_mdp_get_split_ctl(ctl);
+
+	return ctl->roi_changed || (sctl && sctl->roi_changed);
+}
+
 static inline struct mdss_mdp_ctl *mdss_mdp_get_main_ctl(
 	struct mdss_mdp_ctl *sctl)
 {
