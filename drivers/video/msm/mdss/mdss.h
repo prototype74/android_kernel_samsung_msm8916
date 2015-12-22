@@ -354,6 +354,7 @@ struct mdss_util_intf {
 };
 
 struct mdss_util_intf *mdss_get_util_intf(void);
+bool mdss_get_irq_enable_state(struct mdss_hw *hw);
 
 static inline struct ion_client *mdss_get_ionclient(void)
 {
