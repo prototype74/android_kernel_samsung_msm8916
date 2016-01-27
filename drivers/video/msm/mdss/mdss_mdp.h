@@ -1253,7 +1253,7 @@ struct mdss_mdp_ctl *mdss_mdp_ctl_alloc(struct mdss_data_type *mdata,
 					       u32 off);
 int mdss_mdp_ctl_free(struct mdss_mdp_ctl *ctl);
 
-struct mdss_mdp_mixer *mdss_mdp_mixer_assign(u32 id, bool wb);
+struct mdss_mdp_mixer *mdss_mdp_mixer_assign(u32 id, bool wb, bool rot);
 struct mdss_mdp_mixer *mdss_mdp_mixer_alloc(
 		struct mdss_mdp_ctl *ctl, u32 type, int mux, int rotator);
 int mdss_mdp_mixer_free(struct mdss_mdp_mixer *mixer);

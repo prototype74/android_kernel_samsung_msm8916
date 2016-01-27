@@ -159,11 +159,14 @@ int mdss_mdp_wfd_setup(struct mdss_mdp_wfd *wfd,
 	}
 	ctl->wb = wb;
 
-	if (wb->caps & MDSS_MDP_WB_INTF)
+	if (ctl->mdata->wfd_mode == MDSS_MDP_WFD_INTERFACE)
 		mixer = mdss_mdp_mixer_alloc(ctl,
 			MDSS_MDP_MIXER_TYPE_INTF, false, 0);
+	else if (ctl->mdata->wfd_mode == MDSS_MDP_WFD_DEDICATED)
+		mixer = mdss_mdp_mixer_alloc(ctl,
+			MDSS_MDP_MIXER_TYPE_WRITEBACK, false, 0);
 	else
-		mixer = mdss_mdp_mixer_assign(wb->num, true);
+		mixer = mdss_mdp_mixer_assign(wb->num, true, false);
 
 	if (!mixer) {
 		pr_err("could not allocate mixer\n");

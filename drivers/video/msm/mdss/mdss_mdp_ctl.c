@@ -1816,6 +1816,8 @@ struct mdss_mdp_mixer *mdss_mdp_mixer_alloc(
 	case MDSS_MDP_MIXER_TYPE_WRITEBACK:
 		mixer_pool = ctl->mdata->mixer_wb;
 		nmixers = nmixers_wb;
+		if ((ctl->mdata->wfd_mode == MDSS_MDP_WFD_DEDICATED) && rotator)
+			mixer_pool = mixer_pool + nmixers;
 		break;
 
 	default:
@@ -1853,14 +1855,16 @@ struct mdss_mdp_mixer *mdss_mdp_mixer_alloc(
 	return mixer;
 }
 
-struct mdss_mdp_mixer *mdss_mdp_mixer_assign(u32 id, bool wb)
+struct mdss_mdp_mixer *mdss_mdp_mixer_assign(u32 id, bool wb, bool rot)
 {
 	struct mdss_mdp_mixer *mixer = NULL;
 	struct mdss_data_type *mdata = mdss_mdp_get_mdata();
 
 	mutex_lock(&mdss_mdp_ctl_lock);
 
-	if (wb && id < mdata->nmixers_wb)
+	if (rot && (mdata->wfd_mode == MDSS_MDP_WFD_DEDICATED))
+		mixer = mdata->mixer_wb + mdata->nmixers_wb;
+	else if (wb && id < mdata->nmixers_wb)
 		mixer = mdata->mixer_wb + id;
 	else if (!wb && id < mdata->nmixers_intf)
 		mixer = mdata->mixer_intf + id;

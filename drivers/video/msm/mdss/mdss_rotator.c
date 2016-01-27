@@ -695,7 +695,7 @@ static struct mdss_rot_hw_resource *mdss_rotator_hw_alloc(
 		goto error;
 	}
 	hw->ctl->wb = hw->wb;
-	hw->mixer = mdss_mdp_mixer_assign(hw->wb->num, true);
+	hw->mixer = mdss_mdp_mixer_assign(hw->wb->num, true, true);
 
 	if (IS_ERR_OR_NULL(hw->mixer)) {
 		pr_err("unable to allocate wb mixer\n");
