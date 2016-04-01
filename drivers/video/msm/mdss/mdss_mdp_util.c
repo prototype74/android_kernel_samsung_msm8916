@@ -243,7 +243,7 @@ hist_isr_done:
 
 struct mdss_mdp_format_params *mdss_mdp_get_format_params(u32 format)
 {
-	if (format < MDP_IMGTYPE_LIMIT) {
+	if (format < MDP_IMGTYPE_LIMIT1) {
 		struct mdss_mdp_format_params *fmt = NULL;
 		int i;
 		for (i = 0; i < ARRAY_SIZE(mdss_mdp_format_map); i++) {
