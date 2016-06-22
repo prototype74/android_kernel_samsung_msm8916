@@ -503,7 +503,6 @@ static int __configure_pipe_params(struct msm_fb_data_type *mfd,
 	if (layer->flags & MDP_LAYER_BWC)
 		pipe->flags |= MDP_BWC_EN;
 
-	pipe->scale.enable_pxl_ext = layer->flags & MDP_LAYER_ENABLE_PIXEL_EXT;
 	pipe->is_fg = layer->flags & MDP_LAYER_FORGROUND;
 	pipe->img_width = layer->buffer.width & 0x3fff;
 	pipe->img_height = layer->buffer.height & 0x3fff;
@@ -524,6 +523,13 @@ static int __configure_pipe_params(struct msm_fb_data_type *mfd,
 	pipe->is_handed_off = false;
 	pipe->async_update = (layer->flags & MDP_LAYER_ASYNC) ? true : false;
 	pipe->csc_coeff_set = layer->color_space;
+
+	if (layer->flags & MDP_LAYER_ENABLE_PIXEL_EXT)
+		memcpy(&pipe->scale, layer->scale,
+			sizeof(struct mdp_scale_data));
+
+	pipe->scale.enable_pxl_ext =
+		!!(layer->flags & MDP_LAYER_ENABLE_PIXEL_EXT);
 
 	flags = pipe->flags;
 	if (is_single_layer)
@@ -644,9 +650,6 @@ static int __configure_pipe_params(struct msm_fb_data_type *mfd,
 		}
 	}
 
-	if (layer->flags & MDP_LAYER_ENABLE_PIXEL_EXT)
-		memcpy(&pipe->scale, layer->scale,
-			sizeof(struct mdp_scale_data));
 	ret = mdss_mdp_overlay_setup_scaling(pipe);
 	if (ret) {
 		pr_err("scaling setup failed %d\n", ret);
