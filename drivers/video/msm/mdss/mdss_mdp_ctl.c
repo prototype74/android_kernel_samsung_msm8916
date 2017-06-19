@@ -2952,7 +2952,8 @@ int mdss_mdp_ctl_reset(struct mdss_mdp_ctl *ctl, bool is_recovery)
 		mdss_mdp_pipe_reset(mixer, is_recovery);
 
 		if (ctl->mfd &&
-		    (ctl->mfd->split_mode == MDP_DUAL_LM_SINGLE_DISPLAY))
+		    (ctl->mfd->split_mode == MDP_DUAL_LM_SINGLE_DISPLAY) &&
+		    ctl->mixer_right)
 			mdss_mdp_pipe_reset(ctl->mixer_right, is_recovery);
 	}
 
