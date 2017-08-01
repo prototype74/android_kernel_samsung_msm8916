@@ -1301,6 +1301,8 @@ static void mdss_mdp_handoff_programmable_fetch(struct mdss_mdp_ctl *ctl,
 			MDSS_MDP_REG_INTF_PROG_FETCH_START);
 		h_total_handoff = mdp_video_read(ctx,
 			MDSS_MDP_REG_INTF_HSYNC_CTL) >> 16;
+		if (!h_total_handoff)
+			return;
 		v_total_handoff = mdp_video_read(ctx,
 			MDSS_MDP_REG_INTF_VSYNC_PERIOD_F0)/h_total_handoff;
 		ctl->prg_fet = v_total_handoff -
