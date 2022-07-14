@@ -3001,6 +3001,7 @@ static int do_tmpfile(int dfd, struct filename *pathname,
 	static const struct qstr name = QSTR_INIT("/", 1);
 	struct dentry *dentry, *child;
 	struct inode *dir;
+	umode_t mode = op->mode;
 	int error = path_lookupat(dfd, pathname->name,
 				  flags | LOOKUP_DIRECTORY, nd);
 	if (unlikely(error))
@@ -3027,7 +3028,9 @@ static int do_tmpfile(int dfd, struct filename *pathname,
 	nd->flags |= op->intent;
 	dput(nd->path.dentry);
 	nd->path.dentry = child;
-	error = dir->i_op->tmpfile(dir, nd->path.dentry, op->mode);
+	if (!IS_POSIXACL(dir))
+		mode &= ~current_umask();
+	error = dir->i_op->tmpfile(dir, nd->path.dentry, mode);
 	if (error)
 		goto out2;
 	audit_inode(pathname, nd->path.dentry, 0);
