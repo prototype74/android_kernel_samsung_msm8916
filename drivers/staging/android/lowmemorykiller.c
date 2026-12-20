@@ -313,7 +313,7 @@ static unsigned long lowmem_scan(struct shrinker *s, struct shrink_control *sc)
 	struct reclaim_state *reclaim_state = current->reclaim_state;
 
 	if (!mutex_trylock(&scan_mutex))
-		return 0;
+		return SHRINK_STOP;
 
 	other_free = global_page_state(NR_FREE_PAGES);
 
@@ -352,7 +352,7 @@ static unsigned long lowmem_scan(struct shrinker *s, struct shrink_control *sc)
 			     nr_to_scan, sc->gfp_mask);
 		mutex_unlock(&scan_mutex);
 		trace_almk_shrink(0, ret, other_free, other_file, 0);
-		return 0;
+		return SHRINK_STOP;
 	}
 
 	selected_oom_score_adj = min_score_adj;
@@ -374,7 +374,7 @@ static unsigned long lowmem_scan(struct shrinker *s, struct shrink_control *sc)
 			if (test_task_flag(tsk, TIF_MEMDIE)) {
 				rcu_read_unlock();
 				mutex_unlock(&scan_mutex);
-				return 0;
+				return SHRINK_STOP;
 			}
 		}
 
@@ -426,7 +426,7 @@ static unsigned long lowmem_scan(struct shrinker *s, struct shrink_control *sc)
 				     selected->pid);
 			rcu_read_unlock();
 			mutex_unlock(&scan_mutex);
-			return 0;
+			return SHRINK_STOP;
 		}
 
 		lowmem_print(1, "Killing '%s' (%d), adj %hd,\n" \
@@ -507,6 +507,10 @@ static unsigned long lowmem_scan(struct shrinker *s, struct shrink_control *sc)
 	lowmem_print(4, "lowmem_scan %lu, %x, return %lu\n",
 		     nr_to_scan, sc->gfp_mask, rem);
 	mutex_unlock(&scan_mutex);
+
+	if (!rem)
+		rem = SHRINK_STOP;
+
 	return rem;
 }
 
