@@ -1244,7 +1244,7 @@ static void qpnp_rtc_shutdown(struct spmi_device *spmi)
 		return;
 	}
 	rtc_alarm_powerup = rtc_dd->rtc_alarm_powerup;
-	if (!rtc_alarm_powerup && !poweron_alarm) {
+	if (!rtc_alarm_powerup) {
 		spin_lock_irqsave(&rtc_dd->alarm_ctrl_lock, irq_flags);
 		dev_dbg(&spmi->dev, "Disabling alarm interrupts\n");
 
