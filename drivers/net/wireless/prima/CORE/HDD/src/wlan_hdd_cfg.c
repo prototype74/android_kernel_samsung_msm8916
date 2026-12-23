@@ -4913,7 +4913,7 @@ unsigned int wlan_hdd_sec_get_grip_power(int channel)
 
 #ifdef SEC_WRITE_SOFTAP_INFO_IN_FILE
 
-#define SEC_SOFTAP_FILEPATH "/data/misc/conn/.softap.info"
+#define SEC_SOFTAP_FILEPATH "/data/vendor/conn/.softap.info"
 
 static int wlan_hdd_sec_write_softap_info_file(char *softap_info)
 {

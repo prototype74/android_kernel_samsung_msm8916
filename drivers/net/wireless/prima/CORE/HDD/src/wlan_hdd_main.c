@@ -12996,7 +12996,7 @@ void cnss_read_roam_cable(void)
 #ifdef SEC_WRITE_VERSION_IN_FILE
 #include "qwlan_version.h"
 
-#define SEC_VERSION_FILEPATH	"/data/misc/conn/.wifiver.info"
+#define SEC_VERSION_FILEPATH	"/data/vendor/conn/.wifiver.info"
 
 int wlan_hdd_sec_write_version_file(char *riva_version)
 {
