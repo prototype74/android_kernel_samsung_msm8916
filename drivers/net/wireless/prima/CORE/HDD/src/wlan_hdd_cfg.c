@@ -4943,6 +4943,23 @@ static int wlan_hdd_sec_write_softap_info_file(char *softap_info)
 
     return ret;
 }
+
+void wlan_hdd_sec_write_softap_info(hdd_context_t *pHddCtx)
+{
+    char softap_info_string[256] = {0};
+
+    scnprintf(softap_info_string, 256,
+    "#softap.info\nDualBandConcurrency=%s\n5G=%s\nmaxClient=%d\nHalFn_setCountryCodeHal=%s\nHalFn_getValidChannels=%s",
+    "no",
+    pHddCtx->cfg_ini->nBandCapability ? "no" : "yes",		
+    (WLAN_MAX_STA_COUNT > 10) ? 10 : WLAN_MAX_STA_COUNT,
+    "yes",
+    "yes"
+    );
+    if (!wlan_hdd_sec_write_softap_info_file(softap_info_string)) {
+        hddLog(LOGE, "%s: faild to write softap info in the file",__func__);
+    }
+}
 #endif /* SEC_WRITE_SOFTAP_INFO_IN_FILE */
 
 static VOS_STATUS hdd_apply_cfg_ini( hdd_context_t *pHddCtx, tCfgIniEntry* iniTable, unsigned long entries)
@@ -5200,24 +5217,6 @@ static VOS_STATUS hdd_apply_cfg_ini( hdd_context_t *pHddCtx, tCfgIniEntry* iniTa
          set_bit(idx, (void *)&pHddCtx->cfg_ini->bExplicitCfg);
       }
    }
-
-#ifdef SEC_WRITE_SOFTAP_INFO_IN_FILE
-    {
-        char softap_info_string[256] = {0};
-
-        scnprintf(softap_info_string, 256,
-        "#softap.info\nDualBandConcurrency=%s\n5G=%s\nmaxClient=%d\nHalFn_setCountryCodeHal=%s\nHalFn_getValidChannels=%s",
-        "no",
-        pHddCtx->cfg_ini->nBandCapability ? "no" : "yes",		
-        (WLAN_MAX_STA_COUNT > 10) ? 10 : WLAN_MAX_STA_COUNT,
-        "yes",
-        "yes"
-        );
-        if (!wlan_hdd_sec_write_softap_info_file(softap_info_string)) {
-            hddLog(LOGE, "%s: faild to write softap info in the file",__func__);
-        }
-    }
-#endif
 
    print_hdd_cfg(pHddCtx);
 

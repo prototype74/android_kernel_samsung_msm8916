@@ -13925,6 +13925,10 @@ int hdd_wlan_startup(struct device *dev )
       }
    }
 
+#ifdef SEC_WRITE_SOFTAP_INFO_IN_FILE
+   wlan_hdd_sec_write_softap_info(pHddCtx);
+#endif /* SEC_WRITE_SOFTAP_INFO_IN_FILE */
+
    /* If SNR Monitoring is enabled, FW has to parse all beacons
     * for calcaluting and storing the average SNR, so set Nth beacon
     * filter to 1 to enable FW to parse all the beaocons

@@ -3871,6 +3871,9 @@ typedef struct
   Function declarations and documenation
   -------------------------------------------------------------------------*/ 
 VOS_STATUS hdd_parse_config_ini(hdd_context_t *pHddCtx);
+#ifdef SEC_WRITE_SOFTAP_INFO_IN_FILE
+void wlan_hdd_sec_write_softap_info(hdd_context_t *pHddCtx);
+#endif /* SEC_WRITE_SOFTAP_INFO_IN_FILE */
 VOS_STATUS hdd_set_sme_config( hdd_context_t *pHddCtx );
 v_BOOL_t hdd_update_config_dat ( hdd_context_t *pHddCtx );
 VOS_STATUS hdd_cfg_get_config(hdd_context_t *pHddCtx, char *pBuf, int buflen);
