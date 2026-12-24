@@ -1712,6 +1712,11 @@ void set_auto_brightness_value(struct samsung_display_driver_data *vdd, int ndx)
 	int i, from, end;
 	int size;
 
+	if (IS_ERR_OR_NULL(vdd->dtsi_data[ndx].hbm_candela_map_table[vdd->panel_revision].lux_tab)) {
+		LCD_ERR("No hbm_candela_map_table..\n");
+		return;
+	}
+
 	size = vdd->dtsi_data[ndx].hbm_candela_map_table[vdd->panel_revision].lux_tab_size;
 
 	for (i=0; i<size; i++) {
@@ -1811,13 +1816,10 @@ int mdss_samsung_hbm_brightenss_packet_set(struct mdss_dsi_ctrl_pdata *ctrl)
 
 	ndx = display_ndx_check(ctrl);
 
-	if (vdd->display_ststus_dsi[ndx].hbm_mode) {
-		LCD_ERR("DSI%d: already hbm mode! return ", ndx);
-		return 0;
-	}
-
 	/* init packet */
 	packet = &vdd->brightness[ndx].brightness_packet_dsi[0];
+
+	set_auto_brightness_value(vdd, ndx);
 
 	/*
 	*	HBM doesn't need calculated cmds. So Just use previously fixed data.
@@ -1867,6 +1869,8 @@ int mdss_samsung_normal_brightenss_packet_set(struct mdss_dsi_ctrl_pdata *ctrl)
 	ndx = display_ndx_check(ctrl);
 
 	packet = &vdd->brightness[ndx].brightness_packet_dsi[0]; /* init packet */
+
+	vdd->auto_brightness = 0;
 
 	if (vdd->smart_dimming_loaded_dsi[ndx]) { /* OCTA PANEL */
 		/* hbm off */
@@ -2018,6 +2022,21 @@ static int mdss_samsung_single_transmission_packet(struct samsung_brightenss_dat
 	}
 }
 
+static bool is_hbm_level(struct samsung_display_driver_data *vdd, int ndx)
+{
+	struct hbm_candella_lux_map *table;
+
+	table = &vdd->dtsi_data[ndx].hbm_candela_map_table[vdd->panel_revision];
+
+	if (!table->lux_tab_size)
+		return false;
+
+	if (vdd->bl_level < table->hbm_min_lv)
+		return false;
+
+	return true;
+}
+
 int mdss_samsung_brightness_dcs(struct mdss_dsi_ctrl_pdata *ctrl, int level)
 {
 	struct samsung_display_driver_data *vdd = NULL;
@@ -2049,7 +2068,7 @@ int mdss_samsung_brightness_dcs(struct mdss_dsi_ctrl_pdata *ctrl, int level)
 
 	ndx = display_ndx_check(ctrl);
 
-	if (vdd->auto_brightness >= HBM_MODE && vdd->bl_level == 255 && !vdd->dtsi_data[ndx].tft_common_support) {
+	if (!vdd->dtsi_data[ndx].tft_common_support && is_hbm_level(vdd, ndx)) {
 		cmd_cnt = mdss_samsung_hbm_brightenss_packet_set(ctrl);
 		cmd_cnt > 0 ? vdd->display_ststus_dsi[ndx].hbm_mode = true : false;
 	} else {
@@ -2085,9 +2104,10 @@ int mdss_samsung_brightness_dcs(struct mdss_dsi_ctrl_pdata *ctrl, int level)
 	} else
 		LCD_INFO("DSI%d level : %d skip\n", ndx, vdd->bl_level);
 
-		if (vdd->auto_brightness >= HBM_MODE &&	vdd->bl_level == 255 
-			&&	!vdd->dtsi_data[ndx].tft_common_support && vdd->support_mdnie_lite)
-				update_dsi_tcon_mdnie_register(vdd);
+	if (vdd->auto_brightness >= HBM_CE_MODE &&
+			!vdd->dtsi_data[ndx].tft_common_support &&
+			vdd->support_mdnie_lite)
+		update_dsi_tcon_mdnie_register(vdd);
 
 	return cmd_cnt;
 }

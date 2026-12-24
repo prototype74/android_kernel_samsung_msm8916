@@ -77,6 +77,7 @@ Copyright (C) 2012, Samsung Electronics. All rights reserved.
 /* Brightness stuff */
 #define BRIGHTNESS_MAX_PACKET 50
 #define HBM_MODE 6
+#define HBM_CE_MODE 9
 #define ENTER_HBM_LUX 40000
 
 /* OSC TE FITTING */
