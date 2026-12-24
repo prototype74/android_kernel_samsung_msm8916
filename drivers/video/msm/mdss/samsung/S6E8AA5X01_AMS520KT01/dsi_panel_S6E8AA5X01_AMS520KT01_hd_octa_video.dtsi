@@ -146,7 +146,6 @@
 		samsung,hbm2_rx_cmds_revA = [ 06 01 00 00 00 00 01 C8 0F 48];	/* read C8h 73th~87th , 72=0x48*/
 		samsung,elvss_rx_cmds_revA = [ 06 01 00 00 00 00 01 b6 01 15];	/* read C6 22th , 21=0x15*/
 
-		samsung,outdoor_mode_support;
 
 		/**************************************************
 		*			TX CMDS

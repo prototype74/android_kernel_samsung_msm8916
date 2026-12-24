@@ -77,6 +77,7 @@ Copyright (C) 2012, Samsung Electronics. All rights reserved.
 /* Brightness stuff */
 #define BRIGHTNESS_MAX_PACKET 50
 #define HBM_MODE 6
+#define ENTER_HBM_LUX 40000
 
 /* OSC TE FITTING */
 #define OSC_TE_FITTING_LUT_MAX 2
@@ -341,9 +342,6 @@ struct samsung_display_dtsi_data {
 	/* Backlight IC discharge delay */
 	int blic_discharging_delay_tft;
 	int cabc_delay;
-
-	/* Outdoor mode */
-	int outdoor_mode_support; 
 };
 
 struct samsung_brightenss_data {
@@ -532,6 +530,9 @@ struct samsung_display_driver_data {
 
 	int temperature;
 	char temperature_value;
+
+	int lux;
+	int enter_hbm_lux;
 
 	int auto_brightness;
 	int prev_auto_brightness;

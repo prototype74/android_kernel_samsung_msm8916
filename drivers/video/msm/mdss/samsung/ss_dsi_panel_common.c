@@ -3211,12 +3211,13 @@ void mdss_samsung_panel_parse_dt(struct device_node *np,
 	/* Set Mdnie lite HBM_CE_TEXT_MDNIE mode used */
 	vdd->dtsi_data[ctrl->ndx].hbm_ce_text_mode_support  = of_property_read_bool(np, "samsung,hbm_ce_text_mode_support");
 	
-	/* Set Flag for outdoor mode support */
-	vdd->dtsi_data[ctrl->ndx].outdoor_mode_support  = of_property_read_bool(np, "samsung,outdoor_mode_support");
-
 	/* Set Backlight IC discharge time */
 	rc = of_property_read_u32(np, "samsung,blic-discharging-delay-us", tmp);
 	vdd->dtsi_data[ctrl->ndx].blic_discharging_delay_tft = (!rc ? tmp[0] : 6);
+
+	/* Set lux value for mdnie HBM */
+	rc = of_property_read_u32(np, "samsung,enter_hbm_lux", tmp);
+	vdd->enter_hbm_lux = (!rc ? tmp[0] : ENTER_HBM_LUX);
 
 	/* Set cabc delay time */
 	rc = of_property_read_u32(np, "samsung,cabc-delay-us", tmp);
@@ -4135,6 +4136,49 @@ static ssize_t mdss_samsung_temperature_store(struct device *dev,
 	return size;
 }
 
+static ssize_t mdss_samsung_lux_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	int rc = 0;
+	struct samsung_display_driver_data *vdd =
+		(struct samsung_display_driver_data *)dev_get_drvdata(dev);
+
+	if (IS_ERR_OR_NULL(vdd)) {
+		LCD_ERR("no vdd");
+		return rc;
+	}
+
+	rc = snprintf((char *)buf, 40, "%d\n", vdd->lux);
+
+	LCD_INFO("lux : %d\n", vdd->lux);
+
+	return rc;
+}
+
+static ssize_t mdss_samsung_lux_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	struct samsung_display_driver_data *vdd =
+		(struct samsung_display_driver_data *)dev_get_drvdata(dev);
+	int pre_lux = 0;
+
+	if (IS_ERR_OR_NULL(vdd) || IS_ERR_OR_NULL(vdd->mfd_dsi[DISPLAY_1])) {
+		LCD_ERR("no vdd");
+		return size;
+	}
+
+	pre_lux = vdd->lux;
+
+	sscanf(buf, "%d", &vdd->lux);
+
+	if (vdd->support_mdnie_lite && pre_lux != vdd->lux)
+		update_dsi_tcon_mdnie_register(vdd);
+
+	LCD_INFO("lux : %d", vdd->lux);
+
+	return size;
+}
+
 static ssize_t mdss_samsung_disp_partial_disp_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
@@ -4643,6 +4687,7 @@ static DEVICE_ATTR(power_reduce, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_disp_
 static DEVICE_ATTR(siop_enable, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_disp_siop_show, mdss_samsung_disp_siop_store);
 static DEVICE_ATTR(read_mtp, S_IRUGO | S_IWUSR | S_IWGRP, NULL, mdss_samsung_read_mtp_store);
 static DEVICE_ATTR(temperature, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_temperature_show, mdss_samsung_temperature_store);
+static DEVICE_ATTR(lux, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_lux_show, mdss_samsung_lux_store);
 static DEVICE_ATTR(aid_log, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_aid_log_show, NULL);
 static DEVICE_ATTR(partial_disp, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_disp_partial_disp_show, mdss_samsung_disp_partial_disp_store);
 static DEVICE_ATTR(alpm, S_IRUGO | S_IWUSR | S_IWGRP, mdss_samsung_alpm_show, mdss_samsung_alpm_store);
@@ -4662,6 +4707,7 @@ static struct attribute *panel_sysfs_attributes[] = {
 	&dev_attr_aid_log.attr,
 	&dev_attr_read_mtp.attr,
 	&dev_attr_temperature.attr,
+	&dev_attr_lux.attr,
 	&dev_attr_partial_disp.attr,
 	&dev_attr_alpm.attr,
 	&dev_attr_alpm_backlight.attr,
