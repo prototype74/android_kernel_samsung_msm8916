@@ -692,6 +692,12 @@ static void dsi_update_mdnie_data(void)
 	mdnie_data.dsi0_rgb_sensor_mdnie_2_size = DSI0_RGB_SENSOR_MDNIE_2_SIZE;
 	mdnie_data.dsi0_night_mode_table = night_mode_data;
 	mdnie_data.dsi0_max_night_mode_index = 11;
+
+	mdnie_data.DSI0_COLOR_LENS_MDNIE = DSI0_COLOR_LENS_MDNIE;
+	mdnie_data.DSI0_COLOR_LENS_MDNIE_SCR = DSI0_COLOR_LENS_MDNIE_2;
+	mdnie_data.dsi0_color_lens_table = color_lens_data;
+
+	mdnie_data.light_notification_tune_value_dsi0 = light_notification_tune_value_dsi0;
 }
 
 static void mdss_panel_init(struct samsung_display_driver_data *vdd)
