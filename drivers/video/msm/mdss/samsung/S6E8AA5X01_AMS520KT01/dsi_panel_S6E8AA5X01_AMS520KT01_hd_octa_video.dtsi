@@ -56,7 +56,8 @@
 		qcom,mdss-dsi-panel-status-irq-trigger="rising";
 		qcom,mdss-dsi-panel-status-read-length = <1>;
 		qcom,mdss-dsi-bl-min-level = <1>;
-		qcom,mdss-dsi-bl-max-level = <255>;
+		qcom,mdss-dsi-bl-max-level = <256>;
+		qcom,mdss-brightness-max-level = <256>;
 		qcom,mdss-dsi-bl-pmic-control-type = "bl_ctrl_dcs";
 		qcom,mdss-dsi-lane-0-state;
 		qcom,mdss-dsi-lane-1-state;
@@ -419,5 +420,12 @@
 			60		243		253		333
 			61		254		255		360
 		>;
+
+		samsung,hbm_candela_map_table_revA = <
+		/*  <idx>  <from>  <till>  <candela>  <auto_brightness> */
+			0		256		256		500		6
+		>;
+
+		samsung,enter_hbm_lux = <20000>;
 	};
 };
