@@ -1240,8 +1240,6 @@ int mdss_samsung_panel_on_post(struct mdss_panel_data *pdata)
 	if (vdd->recovery_boot_mode)
 		vdd->bl_level = DEFAULT_BRIGHTNESS;
 
-	mdss_samsung_update_brightness_value();
-	
 	if ((vdd->ctrl_dsi[DISPLAY_1]->bklt_ctrl == BL_DCS_CMD))
 		mdss_samsung_brightness_dcs(ctrl, vdd->bl_level);
 
