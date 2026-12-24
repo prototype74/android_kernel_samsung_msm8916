@@ -40,6 +40,13 @@ config CABC_FUNCTION
 	---help---
 	DDI cabc operation support
 
+config SUPPORT_WHITERGB
+	depends on FB_MSM_MDSS_SAMSUNG
+	bool "whiteRGB sysfs support"
+	default y
+	---help---
+	whiteRGB sysfs support
+
 #
 #	HOW TO MAKE DEF-CONFIG NAME FOR PANEL
 #

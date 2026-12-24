@@ -42,7 +42,14 @@ Copyright (C) 2012, Samsung Electronics. All rights reserved.
 static struct class *mdnie_class;
 struct device *tune_mdnie_dev;
 struct list_head mdnie_list;
-struct mdnie_lite_tune_data mdnie_data;
+struct mdnie_lite_tune_data mdnie_data = {
+	.dsi0_white_default_r = 0xff,
+	.dsi0_white_default_g = 0xff,
+	.dsi0_white_default_b = 0xff,
+	.dsi1_white_default_r = 0xff,
+	.dsi1_white_default_g = 0xff,
+	.dsi1_white_default_b = 0xff,
+};
 
 char mdnie_app_name[][NAME_STRING_MAX] = {
 	"UI_APP",
@@ -665,6 +672,88 @@ static ssize_t sensorRGB_store(struct device *dev,
 	return size;
 }
 
+#ifdef CONFIG_SUPPORT_WHITERGB
+static ssize_t whiteRGB_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	int buffer_pos = 0;
+	struct mdnie_lite_tun_type *mdnie_tune_state = NULL;
+
+	buffer_pos += snprintf(buf, 256, "Current whiteRGB SETTING : ");
+	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list) {
+		buffer_pos += snprintf(buf + buffer_pos, 256, "DSI%d : %d %d %d ", mdnie_tune_state->index, mdnie_tune_state->scr_white_balanced_red,
+			mdnie_tune_state->scr_white_balanced_green, mdnie_tune_state->scr_white_balanced_blue);
+	}
+	buffer_pos += snprintf(buf + buffer_pos, 256, "\n");
+
+	DPRINT("%s\n", buf);
+
+	return buffer_pos;
+}
+
+static ssize_t whiteRGB_store(struct device *dev,
+		struct device_attribute *attr, const char *buf, size_t size)
+{
+	int i;
+	int white_red, white_green, white_blue;
+	struct mdnie_lite_tun_type *mdnie_tune_state = NULL;
+	struct dsi_cmd_desc *white_tunning_data = NULL;
+	struct samsung_display_driver_data *vdd = NULL;
+
+	if (sscanf(buf, "%d %d %d", &white_red, &white_green, &white_blue) != 3)
+		return -EINVAL;
+
+	DPRINT("%s: white_red = %d, white_green = %d, white_blue = %d\n", __func__, white_red, white_green, white_blue);
+
+	if (white_red > 0 || white_red < -40 || white_green > 0 || white_green < -40 || white_blue > 0 || white_blue < -40)
+		return -EINVAL;
+
+	list_for_each_entry_reverse(mdnie_tune_state, &mdnie_list , used_list) {
+		if (!vdd)
+			vdd = mdnie_tune_state->vdd;
+
+		if (!vdd->support_mdnie_lite || (mdnie_tune_state->mdnie_mode != AUTO_MODE) || !mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_RED_OFFSET])
+			continue;
+
+		if (mdnie_tune_state->index == DSI_CTRL_0) {
+			for (i = 0; i < MAX_APP_MODE; i++) {
+				if ((mdnie_data.mdnie_tune_value_dsi0[i][AUTO_MODE][0] != NULL) && (i != eBOOK_APP) && (i != EMAIL_APP)) {
+					white_tunning_data = mdnie_data.mdnie_tune_value_dsi0[i][AUTO_MODE][0];
+					if (white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].dchdr.dlen <= mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_BLUE_OFFSET])
+						continue;
+
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_RED_OFFSET]] = (char)(mdnie_data.dsi0_white_default_r + white_red);
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_GREEN_OFFSET]] = (char)(mdnie_data.dsi0_white_default_g + white_green);
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_BLUE_OFFSET]] = (char)(mdnie_data.dsi0_white_default_b + white_blue);
+				}
+			}
+			mdnie_data.dsi0_white_rgb_enabled = 1;
+		} else {
+			for (i = 0; i < MAX_APP_MODE; i++) {
+				if ((mdnie_data.mdnie_tune_value_dsi1[i][AUTO_MODE][0] != NULL) && (i != eBOOK_APP) && (i != EMAIL_APP)) {
+					white_tunning_data = mdnie_data.mdnie_tune_value_dsi1[i][AUTO_MODE][0];
+					if (white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].dchdr.dlen <= mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_BLUE_OFFSET])
+						continue;
+
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_RED_OFFSET]] = (char)(mdnie_data.dsi1_white_default_r + white_red);
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_GREEN_OFFSET]] = (char)(mdnie_data.dsi1_white_default_g + white_green);
+					white_tunning_data[mdnie_data.mdnie_step_index[MDNIE_STEP2]].payload[mdnie_data.address_scr_white[ADDRESS_SCR_WHITE_BLUE_OFFSET]] = (char)(mdnie_data.dsi1_white_default_b + white_blue);
+				}
+			}
+			mdnie_data.dsi1_white_rgb_enabled = 1;
+		}
+
+		mdnie_tune_state->scr_white_balanced_red = white_red;
+		mdnie_tune_state->scr_white_balanced_green = white_green;
+		mdnie_tune_state->scr_white_balanced_blue = white_blue;
+	}
+
+	update_dsi_tcon_mdnie_register(vdd);
+
+	return size;
+}
+#endif
+
 static ssize_t night_mode_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
@@ -937,6 +1026,9 @@ static DEVICE_ATTR(outdoor, 0664, outdoor_show, outdoor_store);
 static DEVICE_ATTR(bypass, 0664, bypass_show, bypass_store);
 static DEVICE_ATTR(accessibility, 0664, accessibility_show, accessibility_store);
 static DEVICE_ATTR(sensorRGB, 0664, sensorRGB_show, sensorRGB_store);
+#ifdef CONFIG_SUPPORT_WHITERGB
+static DEVICE_ATTR(whiteRGB, 0664, whiteRGB_show, whiteRGB_store);
+#endif
 static DEVICE_ATTR(night_mode, 0664, night_mode_show, night_mode_store);
 static DEVICE_ATTR(color_lens, 0664, color_lens_show, color_lens_store);
 static DEVICE_ATTR(light_notification, 0664, light_notification_show, light_notification_store);
@@ -986,6 +1078,13 @@ void create_tcon_mdnie_node(void)
 		(tune_mdnie_dev, &dev_attr_sensorRGB) < 0)
 		DPRINT("Failed to create device file(%s)!=n",
 			dev_attr_sensorRGB.attr.name);
+
+#ifdef CONFIG_SUPPORT_WHITERGB
+	if (device_create_file
+		(tune_mdnie_dev, &dev_attr_whiteRGB) < 0)
+		DPRINT("Failed to create device file(%s)!=n",
+			dev_attr_whiteRGB.attr.name);
+#endif
 
 	if (device_create_file
 		(tune_mdnie_dev, &dev_attr_night_mode) < 0)
@@ -1055,6 +1154,10 @@ struct mdnie_lite_tun_type* init_dsi_tcon_mdnie_class(int index, struct samsung_
 		mdnie_tune_state->scr_white_green = 0xff;
 		mdnie_tune_state->scr_white_blue = 0xff;
 
+		mdnie_tune_state->scr_white_balanced_red = 0;
+		mdnie_tune_state->scr_white_balanced_green = 0;
+		mdnie_tune_state->scr_white_balanced_blue = 0;
+
 		mdnie_tune_state->night_mode_enable = false;
 		mdnie_tune_state->night_mode_index = 0;
 
@@ -1084,6 +1187,9 @@ void coordinate_tunning_multi(int index, char (*coordinate_data_multi[MAX_MODE])
 	struct dsi_cmd_desc *coordinate_tunning_data = NULL;
 
 	if (index == DSI_CTRL_0) {
+		if (mdnie_data.dsi0_white_rgb_enabled)
+			return;
+
 		for(i = 0; i < MAX_APP_MODE; i++) {
 			for(j = 0; j < MAX_MODE; j++) {
 				if((mdnie_data.mdnie_tune_value_dsi0[i][j][0] != NULL) && (i != eBOOK_APP) && (j != READING_MODE)) {
@@ -1094,7 +1200,14 @@ void coordinate_tunning_multi(int index, char (*coordinate_data_multi[MAX_MODE])
 				}
 			}
 		}
+
+		mdnie_data.dsi0_white_default_r = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][0];
+		mdnie_data.dsi0_white_default_g = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][2];
+		mdnie_data.dsi0_white_default_b = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][4];
 	} else {
+		if (mdnie_data.dsi1_white_rgb_enabled)
+			return;
+
 		for(i = 0; i < MAX_APP_MODE; i++) {
 			for(j = 0; j < MAX_MODE; j++) {
 				if((mdnie_data.mdnie_tune_value_dsi1[i][j][0] != NULL) && (i != eBOOK_APP) && (j != READING_MODE)) {
@@ -1105,6 +1218,10 @@ void coordinate_tunning_multi(int index, char (*coordinate_data_multi[MAX_MODE])
 				}
 			}
 		}
+
+		mdnie_data.dsi1_white_default_r = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][0];
+		mdnie_data.dsi1_white_default_g = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][2];
+		mdnie_data.dsi1_white_default_b = coordinate_data_multi[AUTO_MODE][mdnie_tune_index][4];
 	}
 }
 
@@ -1115,6 +1232,9 @@ void coordinate_tunning(int index, char *coordinate_data, int scr_wr_addr, int d
 	struct dsi_cmd_desc *coordinate_tunning_data = NULL;
 
 	if (index == DSI_CTRL_0) {
+		if (mdnie_data.dsi0_white_rgb_enabled)
+			return;
+
 		for (i = 0; i < MAX_APP_MODE; i++) {
 			for (j = 0; j < MAX_MODE; j++) {
 				if (mdnie_data.mdnie_tune_value_dsi0[i][j][0] != NULL) {
@@ -1130,7 +1250,14 @@ void coordinate_tunning(int index, char *coordinate_data, int scr_wr_addr, int d
 				}
 			}
 		}
+
+		mdnie_data.dsi0_white_default_r = coordinate_data[0];
+		mdnie_data.dsi0_white_default_g = coordinate_data[2];
+		mdnie_data.dsi0_white_default_b = coordinate_data[4];
 	} else {
+		if (mdnie_data.dsi1_white_rgb_enabled)
+			return;
+
 		for (i = 0; i < MAX_APP_MODE; i++) {
 			for (j = 0; j < MAX_MODE; j++) {
 				if (mdnie_data.mdnie_tune_value_dsi1[i][j][0] != NULL) {
@@ -1146,5 +1273,9 @@ void coordinate_tunning(int index, char *coordinate_data, int scr_wr_addr, int d
 				}
 			}
 		}
+
+		mdnie_data.dsi1_white_default_r = coordinate_data[0];
+		mdnie_data.dsi1_white_default_g = coordinate_data[2];
+		mdnie_data.dsi1_white_default_b = coordinate_data[4];
 	}
 }

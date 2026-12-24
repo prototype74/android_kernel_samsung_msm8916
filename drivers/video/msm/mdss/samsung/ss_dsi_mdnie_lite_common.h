@@ -174,6 +174,10 @@ struct mdnie_lite_tun_type {
 	char scr_white_green;
 	char scr_white_blue;
 
+	int scr_white_balanced_red;
+	int scr_white_balanced_green;
+	int scr_white_balanced_blue;
+
 	int night_mode_enable;
 	int night_mode_index;
 
@@ -311,6 +315,10 @@ struct mdnie_lite_tune_data {
 	char *dsi0_night_mode_table;
 	int dsi0_max_night_mode_index;
 	char *dsi0_color_lens_table;
+	char dsi0_white_default_r;
+	char dsi0_white_default_g;
+	char dsi0_white_default_b;
+	int dsi0_white_rgb_enabled;
 
 /*******************************************
 *					DSI1 DATA
@@ -414,6 +422,10 @@ struct mdnie_lite_tune_data {
 	char *dsi1_night_mode_table;
 	int dsi1_max_night_mode_index;
 	char *dsi1_color_lens_table;
+	char dsi1_white_default_r;
+	char dsi1_white_default_g;
+	char dsi1_white_default_b;
+	int dsi1_white_rgb_enabled;
 };
 
 /* COMMON FUNCTION*/
