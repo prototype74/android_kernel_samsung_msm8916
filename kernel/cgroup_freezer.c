@@ -482,6 +482,7 @@ struct cgroup_subsys freezer_subsys = {
 	.css_offline	= freezer_css_offline,
 	.css_free	= freezer_css_free,
 	.subsys_id	= freezer_subsys_id,
+	.allow_attach	= subsys_cgroup_allow_attach,
 	.attach		= freezer_attach,
 	.fork		= freezer_fork,
 	.base_cftypes	= files,
