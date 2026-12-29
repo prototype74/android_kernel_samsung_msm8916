@@ -1102,12 +1102,12 @@ static void mdss_rotator_release_from_work_distribution(
 			mutex_lock(&mgr->bus_lock);
 			mgr->pending_close_bw_vote -= entry->perf->bw;
 			mutex_unlock(&mgr->bus_lock);
+			mdss_rotator_clk_ctrl(mgr, false);
 			mdss_rotator_resource_ctrl(mgr, false);
 			devm_kfree(&mgr->pdev->dev,
 				entry->perf->work_distribution);
 			devm_kfree(&mgr->pdev->dev, entry->perf);
 			mdss_rotator_update_perf(mgr);
-			mdss_rotator_clk_ctrl(mgr, false);
 			entry->perf = NULL;
 		}
 	}
@@ -1966,11 +1966,11 @@ static int mdss_rotator_close_session(struct mdss_rot_mgr *mgr,
 	if (offload_release_work)
 		goto done;
 
+	mdss_rotator_clk_ctrl(rot_mgr, false);
 	mdss_rotator_resource_ctrl(mgr, false);
 	devm_kfree(&mgr->pdev->dev, perf->work_distribution);
 	devm_kfree(&mgr->pdev->dev, perf);
 	mdss_rotator_update_perf(mgr);
-	mdss_rotator_clk_ctrl(rot_mgr, false);
 done:
 	pr_debug("Closed session id:%u", id);
 	ATRACE_END(__func__);
