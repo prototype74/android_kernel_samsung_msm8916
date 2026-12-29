@@ -157,6 +157,8 @@ static ssize_t panel_debug_base_reg_write(struct file *file,
 	if (!dbg || !mdata)
 		return -ENODEV;
 
+	ctl = mdata->ctl_off + 0;
+
 	/* get command string from user */
 	if (count >= sizeof(buf))
 		return -EFAULT;
@@ -209,7 +211,6 @@ static ssize_t panel_debug_base_reg_write(struct file *file,
 	cmdreq.rlen = 0;
 	cmdreq.cb = NULL;
 
-	ctl = mdata->ctl_off + 0;
 	ctrl_pdata = container_of(ctl->panel_data,
 		struct mdss_dsi_ctrl_pdata, panel_data);
 
