@@ -3451,7 +3451,7 @@ struct mdss_mdp_pipe *mdss_mdp_get_staged_pipe(struct mdss_mdp_ctl *ctl,
 
 int mdss_mdp_get_pipe_flush_bits(struct mdss_mdp_pipe *pipe)
 {
-	u32 flush_bits;
+	u32 flush_bits = 0;
 
 	if (pipe->type == MDSS_MDP_PIPE_TYPE_DMA)
 		flush_bits |= BIT(pipe->num) << 5;
