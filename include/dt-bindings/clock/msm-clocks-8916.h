@@ -136,6 +136,8 @@
 #define clk_gcc_mdss_byte0_clk			0x35da7862
 #define clk_gcc_mdss_esc0_clk			0xaec5cb25
 #define clk_gcc_mdss_mdp_clk			0x22f3521f
+#define clk_mdss_mdp_vote_clk			0x588460a4
+#define clk_mdss_rotator_vote_clk		0x5b1f675e
 #define clk_gcc_mdss_pclk0_clk			0xcc5c5c77
 #define clk_gcc_mdss_vsync_clk			0x32a09f1f
 #define clk_gcc_mss_cfg_ahb_clk			0x111cde81
